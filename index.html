@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrbitPlay</title>
+<style>
+:root {
+  --primary-color:#0078f2;
+  --background-color:#1a1a2e;
+  --card-bg:#2a2a4a;
+  --text-color:#e0e0e0;
+  --hover-color:#e94560;
+  --font:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+body{margin:0;padding:0;font-family:var(--font);background-color:var(--background-color);color:var(--text-color);line-height:1.6;}
+.container{max-width:1200px;margin:0 auto;padding:0 20px;}
+a{text-decoration:none;color:var(--text-color);cursor:pointer;transition:0.3s;}
+a:hover{color:var(--primary-color);}
+header{background:#12122c;padding:10px 0;border-bottom:3px solid var(--primary-color);position:sticky;top:0;z-index:1000;}
+nav{display:flex;justify-content:space-between;align-items:center;}
+.logo{font-size:1.8em;font-weight:bold;color:var(--primary-color);cursor:pointer;}
+.nav-links{list-style:none;display:flex;gap:25px;}
+.nav-links a{font-weight:bold;padding:5px 0;}
+.user-area{display:flex;align-items:center;}
+.user-area a{margin-left:15px;}
+#user-greeting{margin-right:15px;font-size:0.9em;display:none;}
+.buy-button{display:inline-block;background-color:var(--hover-color);color:white;padding:10px 20px;border-radius:8px;font-weight:bold;box-shadow:0 4px 8px rgba(0,0,0,0.4);transition:0.3s;cursor:pointer;}
+.buy-button:hover{background-color:#ff6685;transform:translateY(-2px);}
+.page-section{display:none;padding-top:40px;min-height:calc(100vh - 180px);}
+.page-section.active{display:block;}
+.featured-game{background:linear-gradient(to right,#0f3460,#1a1a2e);padding:60px 0;text-align:center;border-radius:0 0 10px 10px;margin-bottom:40px;}
+.store-section h2,#library h2,#auth h2,#dev h2{border-bottom:2px solid var(--primary-color);padding-bottom:10px;margin-bottom:20px;}
+.game-grid,#library-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:30px;}
+.game-card{background-color:var(--card-bg);border-radius:8px;overflow:hidden;box-shadow:0 5px 15px rgba(0,0,0,0.4);transition:0.3s;cursor:pointer;}
+.game-card:hover{transform:translateY(-5px);}
+.game-image{width:100%;height:180px;object-fit:cover;background:#333;display:flex;align-items:center;justify-content:center;color:#ccc;}
+.game-info{padding:15px;}
+.game-info h3{margin:0 0 10px 0;color:var(--text-color);}
+.game-info p{margin:0;color:#aaa;font-size:0.9em;}
+.game-price{font-weight:bold;color:#4CAF50;margin-top:10px;display:block;}
+.game-area{text-align:center;padding:40px 0;}
+.game-area iframe{width:80%;height:500px;border:none;border-radius:8px;}
+.auth-container{max-width:500px;margin:40px auto;padding:20px;background-color:var(--card-bg);border-radius:8px;box-shadow:0 5px 15px rgba(0,0,0,0.4);}
+.auth-container input, .auth-container textarea{width:100%;padding:10px;margin-bottom:10px;border-radius:4px;border:1px solid #555;background:#333;color:white;box-sizing:border-box;}
+.auth-container button{width:48%;padding:10px;background-color:var(--primary-color);border:none;border-radius:4px;color:white;font-weight:bold;margin-right:2%;cursor:pointer;}
+.auth-container button:hover{background-color:#005bb5;}
+#searchBar{padding:8px;margin-bottom:20px;border-radius:4px;border:none;width:50%;}
+footer{background:#12122c;margin-top:50px;padding:20px 0;text-align:center;border-top:1px solid #333;}
+</style>
+</head>
+<body>
+
+<header>
+<div class="container">
+<nav>
+<div class="logo" onclick="navigateTo('home')">OrbitPlay</div>
+<ul class="nav-links">
+<li><a onclick="navigateTo('home')">Homepage</a></li>
+<li><a onclick="navigateTo('library')">Library</a></li>
+<li><a onclick="navigateTo('dev')">Dev</a></li>
+<li><a onclick="navigateTo('auth')">Sign In / Sign Up</a></li>
+</ul>
+<div class="user-area">
+<span id="user-greeting"></span>
+</div>
+</nav>
+</div>
+</header>
+
+<main>
+
+<!-- Homepage -->
+<section id="home" class="page-section active">
+<div class="featured-game">
+<div class="container featured-content">
+<h1>Neon Clicker Pro 2077</h1>
+<p>Experience breathtaking neon graphics and intense gameplay!</p>
+<a onclick="openGame('https://neonclicker.surge.sh')" class="buy-button">Play Now - Free</a>
+</div>
+</div>
+<div class="store-section container">
+<h2>Explore Games & Apps</h2>
+<div class="game-grid" id="store-games"></div>
+</div>
+</section>
+
+<!-- Library -->
+<section id="library" class="page-section">
+<div class="container game-area">
+<h2>Game Library</h2>
+<input type="text" id="searchBar" placeholder="Search games..." oninput="filterGames()">
+<div id="library-games"></div>
+</div>
+</section>
+
+<!-- Dev Section -->
+<section id="dev" class="page-section">
+<div class="auth-container">
+<h2>Dev Mode</h2>
+<textarea id="dev-code" rows="15" placeholder="Write HTML/JS/CSS here..."></textarea>
+<button onclick="previewDev()">Preview</button>
+<button onclick="uploadDev()">Publish</button>
+<iframe id="dev-preview"></iframe>
+</div>
+</section>
+
+<!-- Auth Section -->
+<section id="auth" class="page-section">
+<div class="auth-container">
+<h2>Sign In / Sign Up</h2>
+<input type="text" id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
+<button onclick="signIn()">Sign In</button>
+<button onclick="signUp()">Sign Up</button>
+<div id="auth-message"></div>
+</div>
+</section>
+
+</main>
+
+<footer>
+<div class="container">
+<p>&copy; 2025 OrbitPlay. All rights reserved.</p>
+</div>
+</footer>
+
+<script>
+// Navigation
+function navigateTo(page){
+  document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+  if(page==='library') loadLibrary();
+}
+
+// Open game
+function openGame(url){
+  navigateTo('library');
+  const container=document.getElementById('library-games');
+  container.innerHTML=`<iframe src="${url}" allowfullscreen style="width:100%;height:500px;border:none;border-radius:8px;"></iframe>
+  <button onclick="navigateTo('home')" class="buy-button">Exit</button>`;
+}
+
+// Dev preview
+function previewDev(){
+  const code=document.getElementById('dev-code').value;
+  const preview=document.getElementById('dev-preview');
+  preview.srcdoc=code;
+  preview.style.width='100%';
+  preview.style.height='400px';
+}
+
+// Dev upload
+function uploadDev(){
+  const code=document.getElementById('dev-code').value;
+  const blob=new Blob([code],{type:'text/html'});
+  const file=new File([blob],'game-'+Date.now()+'.html');
+  const formData=new FormData();
+  formData.append('gameFile',file);
+  fetch('/upload',{method:'POST',body:formData})
+    .then(r=>r.json())
+    .then(data=>{
+      alert(`Uploaded ${data.filename}`);
+      loadLibrary();
+    });
+}
+
+// Load Library
+function loadLibrary(){
+  fetch('/games').then(r=>r.json()).then(files=>{
+    const container=document.getElementById('library-games');
+    container.innerHTML='';
+    files.forEach(f=>{
+      const card=document.createElement('div');
+      card.className='game-card';
+      card.innerHTML=`<div class="game-image">${f}</div><div class="game-info"><h3>${f}</h3></div>`;
+      card.onclick=()=>openGame('uploads/'+f);
+      container.appendChild(card);
+    });
+  });
+}
+
+// Filter library
+function filterGames(){
+  const filter=document.getElementById('searchBar').value.toLowerCase();
+  document.querySelectorAll('#library-games .game-card').forEach(card=>{
+    const name=card.querySelector('h3').textContent.toLowerCase();
+    card.style.display=name.includes(filter)?'block':'none';
+  });
+}
+
+// Authentication
+function signUp() {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  fetch('/signup', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ username, password })
+  }).then(r => r.json()).then(res => {
+    const msg = document.getElementById('auth-message');
+    if(res.success){ msg.textContent = 'Signed up! Please sign in.'; msg.style.color='green';}
+    else{ msg.textContent = res.error; msg.style.color='red'; }
+  });
+}
+
+function signIn() {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  fetch('/signin', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ username, password })
+  }).then(r => r.json()).then(res => {
+    const msg = document.getElementById('auth-message');
+    if(res.success){
+      msg.textContent = `Welcome, ${res.username}!`; msg.style.color='green';
+      document.getElementById('auth').style.display='none';
+    } else{ msg.textContent = res.error; msg.style.color='red'; }
+  });
+}
+
+// Populate Store
+const storeGames=[
+  {name:'Neon Clicker',desc:'Epic clicking adventure',url:'https://neonclicker.surge.sh',price:'Free'},
+  {name:'Droplet+',desc:'Dev platform',url:'https://dropletplus.surge.sh',price:'Free'}
+];
+const storeContainer=document.getElementById('store-games');
+storeGames.forEach(game=>{
+  const card=document.createElement('div');
+  card.className='game-card';
+  card.innerHTML=`<div class="game-image">${game.name} Art</div>
+  <div class="game-info"><h3>${game.name}</h3><p>${game.desc}</p><span class="game-price">${game.price}</span></div>`;
+  card.onclick=()=>openGame(game.url);
+  storeContainer.appendChild(card);
+});
+</script>
+
+</body>
+</html>
